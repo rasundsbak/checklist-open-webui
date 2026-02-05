@@ -54,3 +54,23 @@ Output of launchctl limit maxfiles.
 A 20–50 line excerpt from lsof -p <PID> for open-webui captured right before the crash (to show top open descriptors).
 Number of PDFs processed before the crash (≈114).
 How open-webui and Ollama were started (CLI in terminal vs GUI/LaunchAgent).
+
+Quick commands to collect useful info (copy/paste) aided by AI
+
+# before run
+ulimit -n
+launchctl limit maxfiles
+
+# while embedding (find PID first)
+pgrep -f open-webui
+PID=$(pgrep -f open-webui)
+
+# check open FD count and top types
+lsof -p $PID | wc -l
+lsof -p $PID | awk '{print $5}' | sort | uniq -c | sort -nr | head -n 30
+
+# capture a 50-line lsof excerpt
+lsof -p $PID | sed -n '1,50p' > openwebui_lsof_excerpt.txt
+
+# capture stack trace / server logs (if available) and attach
+
